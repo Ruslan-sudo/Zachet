@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Доставка еды | FoodExpress</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: #fef9f2;
+        }
+
+        .header {
+            background: #ff6b35;
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+        }
+
+        .logo p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .cart-icon {
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .cart-icon:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #e63946;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 8px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .categories {
+            max-width: 1300px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .cat-btn {
+            padding: 10px 24px;
+            border: 2px solid #ff6b35;
+            background: white;
+            color: #ff6b35;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .cat-btn.active, .cat-btn:hover {
+            background: #ff6b35;
+            color: white;
+        }
+
+        .menu-grid {
+            max-width: 1300px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .menu-item {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+            position: relative;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .menu-item.out-of-stock {
+            opacity: 0.6;
+        }
+
+        .out-of-stock-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #e63946;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: bold;
+            z-index: 1;
+        }
+
+        .low-stock-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #ff9800;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: bold;
+            z-index: 1;
+        }
+
+        .item-img {
+            height: 180px;
+            background: linear-gradient(135deg, #ff6b35, #ff8c42);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+        }
+
+        .item-info {
+            padding: 1.2rem;
+        }
+
+        .item-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .item-desc {
+            color: #666;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .item-stock {
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+            padding: 4px 8px;
+            border-radius: 10px;
+            display: inline-block;
+        }
+
+        .stock-high {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .stock-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .stock-low {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .item-price {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #ff6b35;
+            margin-bottom: 1rem;
+        }
+
+        .add-to-cart {
+            width: 100%;
+            padding: 10px;
+            background: #ff6b35;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .add-to-cart:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .add-to-cart:hover:not(:disabled) {
+            background: #e55a2b;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .close {
+            float: right;
+            font-size: 28px;
+            cursor: pointer;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .cart-total {
+            font-size: 1.3rem;
+            font-weight: bold;
+            text-align: right;
+            margin: 1rem 0;
+        }
+
+        #orderForm input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+        }
+
+        .order-btn {
+            width: 100%;
+            padding: 12px;
+            background: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+
+        .order-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            font-size: 1.2rem;
+            color: #999;
+        }
+
+        .admin-panel {
+            max-width: 1300px;
+            margin: 1rem auto;
+            padding: 1rem;
+            background: #f0f0f0;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-container">
+            <div class="logo">
+                <h1>🍕 FoodExpress</h1>
+                <p>Доставка за 30 минут</p>
+            </div>
+            <div class="cart-icon" id="cartIcon">
+                🛒 <span id="cartCount">0</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="categories" id="categories"></div>
+    <div class="menu-grid" id="menuGrid">
+        <div class="loading">Загрузка меню...</div>
+    </div>
+
+    <div class="modal" id="cartModal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>🛒 Ваша корзина</h2>
+            <div id="cartItems"></div>
+            <div class="cart-total">Итого: <span id="cartTotal">0</span> ₽</div>
+            <form id="orderForm">
+                <input type="text" id="customerName" placeholder="Ваше имя" required>
+                <input type="tel" id="customerPhone" placeholder="Телефон" required>
+                <input type="text" id="customerAddress" placeholder="Адрес доставки" required>
+                <button type="submit" class="order-btn" id="submitOrderBtn">✅ Оформить заказ</button>
+            </form>
+            <div id="orderMessage"></div>
+        </div>
+    </div>
+
+    <script>
+        let menuData = [];
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+        async function loadMenu() {
+            try {
+                const response = await fetch('api.php?action=getMenu');
+                const data = await response.json();
+                
+                if (data.success) {
+                    menuData = data.data;
+                    renderCategories();
+                    renderMenu(menuData);
+                } else {
+                    document.getElementById('menuGrid').innerHTML = `<div class="loading">❌ ${data.message}</div>`;
+                }
+            } catch (error) {
+                document.getElementById('menuGrid').innerHTML = '<div class="loading">❌ Ошибка загрузки. Проверьте подключение к серверу</div>';
+                console.error('Error:', error);
+            }
+        }
+
+        function getStockClass(stock) {
+            if (stock > 10) return 'stock-high';
+            if (stock > 0 && stock <= 5) return 'stock-low';
+            if (stock > 5 && stock <= 10) return 'stock-medium';
+            return 'stock-low';
+        }
+
+        function getStockText(stock) {
+            if (stock <= 0) return '❌ Нет в наличии';
+            if (stock <= 3) return `⚠️ Осталось ${stock} шт!`;
+            if (stock <= 10) return `📦 Осталось: ${stock} шт`;
+            return `✅ В наличии: ${stock} шт`;
+        }
+
+        function renderCategories() {
+            const categories = ['Все', ...new Set(menuData.map(item => item.category))];
+            const catsHtml = categories.map(cat => 
+                `<button class="cat-btn ${cat === 'Все' ? 'active' : ''}" data-cat="${cat}">${cat}</button>`
+            ).join('');
+            
+            document.getElementById('categories').innerHTML = catsHtml;
+            
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    const cat = btn.dataset.cat;
+                    if (cat === 'Все') {
+                        renderMenu(menuData);
+                    } else {
+                        renderMenu(menuData.filter(item => item.category === cat));
+                    }
+                });
+            });
+        }
+
+        function renderMenu(items) {
+            if (!items.length) {
+                document.getElementById('menuGrid').innerHTML = '<div class="loading">Нет товаров в этой категории</div>';
+                return;
+            }
+            
+            const menuHtml = items.map(item => {
+                const isOutOfStock = item.stock <= 0;
+                const stockClass = getStockClass(item.stock);
+                const stockText = getStockText(item.stock);
+                
+                return `
+                    <div class="menu-item ${isOutOfStock ? 'out-of-stock' : ''}">
+                        ${isOutOfStock ? '<div class="out-of-stock-badge">НЕТ В НАЛИЧИИ</div>' : ''}
+                        ${!isOutOfStock && item.stock <= 3 ? '<div class="low-stock-badge">МАЛО!</div>' : ''}
+                        <div class="item-img">${getEmoji(item.category)}</div>
+                        <div class="item-info">
+                            <div class="item-title">${escapeHtml(item.name)}</div>
+                            <div class="item-desc">${escapeHtml(item.description)}</div>
+                            <div class="item-stock ${stockClass}">${stockText}</div>
+                            <div class="item-price">${item.price} ₽</div>
+                            <button class="add-to-cart" data-id="${item.id}" ${isOutOfStock ? 'disabled' : ''}>
+                                ${isOutOfStock ? '❌ Нет в наличии' : '➕ В корзину'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            document.getElementById('menuGrid').innerHTML = menuHtml;
+            
+            document.querySelectorAll('.add-to-cart:not(:disabled)').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = parseInt(btn.dataset.id);
+                    const product = menuData.find(p => p.id === id);
+                    if (product && product.stock > 0) addToCart(product);
+                });
+            });
+        }
+
+        function getEmoji(category) {
+            const emojis = {
+                'Пицца': '🍕',
+                'Бургеры': '🍔',
+                'Роллы': '🍣',
+                'Напитки': '🥤'
+            };
+            return emojis[category] || '🍽️';
+        }
+
+        function addToCart(product) {
+            // Проверяем остаток при добавлении
+            const currentItemInCart = cart.find(item => item.id === product.id);
+            const currentQuantity = currentItemInCart ? currentItemInCart.quantity : 0;
+            
+            if (currentQuantity + 1 > product.stock) {
+                showMessage(`❌ Нельзя добавить больше ${product.stock} шт. товара "${product.name}"`, '#e74c3c');
+                return;
+            }
+            
+            const existing = cart.find(item => item.id === product.id);
+            if (existing) {
+                existing.quantity++;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+            updateCartUI();
+            saveCart();
+            showMessage(`✓ ${product.name} добавлен в корзину`, '#2ecc71');
+        }
+
+        function updateCartUI() {
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cartCount').textContent = totalItems;
+            renderCartModal();
+        }
+
+        function renderCartModal() {
+            const container = document.getElementById('cartItems');
+            if (!container) return;
+            
+            if (cart.length === 0) {
+                container.innerHTML = '<p>Корзина пуста</p>';
+                document.getElementById('cartTotal').textContent = '0';
+                return;
+            }
+            
+            let total = 0;
+            const itemsHtml = cart.map(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                const maxStock = menuData.find(m => m.id === item.id)?.stock || 0;
+                return `
+                    <div class="cart-item">
+                        <div>
+                            <strong>${escapeHtml(item.name)}</strong><br>
+                            ${item.price} ₽ x ${item.quantity} = ${itemTotal} ₽
+                            ${item.quantity > maxStock ? '<br><span style="color:red;">⚠️ Превышает остаток!</span>' : ''}
+                        </div>
+                        <div>
+                            <button onclick="changeQuantity(${item.id}, -1)">-</button>
+                            <button onclick="changeQuantity(${item.id}, 1)" ${item.quantity >= maxStock ? 'disabled' : ''}>+</button>
+                            <button onclick="removeItem(${item.id})">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            container.innerHTML = itemsHtml;
+            document.getElementById('cartTotal').textContent = total;
+        }
+
+        window.changeQuantity = (id, delta) => {
+            const item = cart.find(i => i.id === id);
+            const product = menuData.find(p => p.id === id);
+            
+            if (item) {
+                const newQuantity = item.quantity + delta;
+                if (newQuantity <= 0) {
+                    cart = cart.filter(i => i.id !== id);
+                } else if (newQuantity <= product.stock) {
+                    item.quantity = newQuantity;
+                } else {
+                    showMessage(`❌ Нельзя заказать больше ${product.stock} шт. "${product.name}"`, '#e74c3c');
+                    return;
+                }
+                updateCartUI();
+                saveCart();
+            }
+        };
+
+        window.removeItem = (id) => {
+            cart = cart.filter(i => i.id !== id);
+            updateCartUI();
+            saveCart();
+        };
+
+        function saveCart() {
+            localStorage.setItem('cart', JSON.stringify(cart));
+        }
+
+        function showMessage(msg, color) {
+            const msgDiv = document.getElementById('orderMessage');
+            msgDiv.innerHTML = `<span style="color: ${color};">${msg}</span>`;
+            setTimeout(() => msgDiv.innerHTML = '', 3000);
+        }
+
+        async function submitOrder(name, phone, address) {
+            if (cart.length === 0) {
+                showMessage('❌ Корзина пуста', '#e74c3c');
+                return false;
+            }
+            
+            // Проверяем остатки перед оформлением
+            for (const item of cart) {
+                const product = menuData.find(p => p.id === item.id);
+                if (!product || product.stock < item.quantity) {
+                    showMessage(`❌ Товар "${product?.name}" доступен только в количестве ${product?.stock || 0} шт`, '#e74c3c');
+                    return false;
+                }
+            }
+            
+            const orderData = {
+                customer_name: name,
+                customer_phone: phone,
+                delivery_address: address,
+                items: cart.map(item => ({
+                    id: item.id,
+                    name: item.name,
+                    quantity: item.quantity,
+                    price: item.price
+                }))
+            };
+            
+            try {
+                const response = await fetch('api.php?action=createOrder', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(orderData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    cart = [];
+                    saveCart();
+                    updateCartUI();
+                    showMessage('✅ Заказ успешно оформлен! С вами свяжутся.', '#2ecc71');
+                    document.getElementById('orderForm').reset();
+                    setTimeout(() => {
+                        document.getElementById('cartModal').style.display = 'none';
+                    }, 2000);
+                    loadMenu(); // Обновляем остатки на странице
+                    return true;
+                } else {
+                    showMessage('❌ ' + result.message, '#e74c3c');
+                    return false;
+                }
+            } catch (error) {
+                showMessage('❌ Ошибка при оформлении заказа', '#e74c3c');
+                console.error('Error:', error);
+                return false;
+            }
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', () => {
+            loadMenu();
+            updateCartUI();
+            
+            const modal = document.getElementById('cartModal');
+            const cartIcon = document.getElementById('cartIcon');
+            const closeSpan = document.querySelector('.close');
+            
+            cartIcon.onclick = () => {
+                renderCartModal();
+                modal.style.display = 'flex';
+            };
+            
+            closeSpan.onclick = () => modal.style.display = 'none';
+            window.onclick = (e) => {
+                if (e.target === modal) modal.style.display = 'none';
+            };
+            
+            document.getElementById('orderForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const name = document.getElementById('customerName').value.trim();
+                const phone = document.getElementById('customerPhone').value.trim();
+                const address = document.getElementById('customerAddress').value.trim();
+                
+                if (!name || !phone || !address) {
+                    showMessage('❌ Заполните все поля', '#e74c3c');
+                    return;
+                }
+                
+                await submitOrder(name, phone, address);
+            });
+        });
+    </script>
+</body>
+</html>
